@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns="[http://www.w3.org/1999/xhtml](http://www.w3.org/1999/xhtml)"
+      xmlns:h="[http://xmlns.jcp.org/jsf/html](http://xmlns.jcp.org/jsf/html)"
+      xmlns:p="[http://primefaces.org/ui](http://primefaces.org/ui)"
+      xmlns:f="[http://xmlns.jcp.org/jsf/core](http://xmlns.jcp.org/jsf/core)">
+
+<h:head>
+    <title>Product Search and Listing</title>
+    <style type="text/css">
+        .search-panel {
+            padding: 10px;
+            margin-bottom: 20px;
+        }
+        .ui-panelgrid td {
+            padding: 5px;
+        }
+        .main-content {
+            margin: 20px;
+        }
+    </style>
+</h:head>
+
+<h:body>
+
+    <div class="main-content">
+        <h:form id="productForm">
+
+            <!-- Search Panel (Based on CurrentSearch_Field_DropDown_UI.png inference) -->
+            <p:panel header="Product Search Filter" styleClass="search-panel">
+                <p:panelGrid columns="4">
+
+                    <!-- Search Dropdown (e.g., Search by Name, Category) -->
+                    <h:outputText value="Search Field:"/>
+                    <p:selectOneMenu value="#{productController.currentSearchField}">
+                        <f:selectItems value="#{productController.searchFields}" var="field" 
+                                       itemLabel="#{field}" itemValue="#{field}"/>
+                    </p:selectOneMenu>
+
+                    <!-- Search Input Field -->
+                    <h:outputText value="Search Text:"/>
+                    <p:inputText value="#{productController.currentSearchText}" placeholder="Enter search text..."/>
+                    
+                </p:panelGrid>
+                
+                <p:separator/>
+                
+                <!-- Search Button and Reset -->
+                <p:commandButton value="Search" icon="pi pi-search" 
+                                 actionListener="#{productController.executeSearch}" 
+                                 update="productTable"
+                                 style="margin-right: 10px;"/>
+                
+                <p:commandButton value="Reset" icon="pi pi-refresh" 
+                                 actionListener="#{productController.init}" 
+                                 update="productTable" process="@this"/>
+
+            </p:panel>
+            
+            <!-- Main Data Table (Based on JSF-Prime-Faces-2.3.9-WildFly-Screen.png inference) -->
+            <p:dataTable id="productTable" var="product" 
+                         value="#{productController.filteredProducts}" 
+                         rows="10" paginator="true"
+                         emptyMessage="No products found matching the criteria."
+                         headerText="Product Listing">
+
+                <f:facet name="header">
+                    <h:outputText value="Available Products (#{productController.filteredProducts.size()})" />
+                </f:facet>
+
+                <p:column headerText="Product Name">
+                    <h:outputText value="#{product.name}" />
+                </p:column>
+
+                <p:column headerText="Category">
+                    <h:outputText value="#{product.category}" />
+                </p:column>
+
+                <p:column headerText="Price" style="text-align: right;">
+                    <h:outputText value="#{product.price}">
+                         <f:convertNumber type="currency" currencySymbol="$" locale="en_US"/>
+                    </h:outputText>
+                </p:column>
+
+                <p:column headerText="Actions" width="120">
+                    <p:commandButton value="View" icon="pi pi-eye" styleClass="ui-button-flat ui-button-sm"/>
+                    <p:commandButton value="Edit" icon="pi pi-pencil" styleClass="ui-button-flat ui-button-sm"/>
+                </p:column>
+
+            </p:dataTable>
+
+        </h:form>
+    </div>
+
+</h:body>
+</html>
